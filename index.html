@@ -1065,7 +1065,7 @@
                     drawNext: '随机抽取下一个',
                     speakBtn: '朗读数字',
                     drawHistoryTitle: '抽号历史记录',
-                    drawHistoryHint: '点击下方任意数字可立即切换回该数字并自动朗读',
+                    drawHistoryHint: '点击下方任意数字可立即切换回该数字，再按「朗读数字」发音',
                     drawHistoryEmpty: '暂无记录，点击「随机抽取下一个」开始！',
                     listenBadge: '听音填数字',
                     labelCorrect: '正确',
@@ -1130,7 +1130,7 @@
                     drawNext: 'Next Random Number',
                     speakBtn: 'Speak Number',
                     drawHistoryTitle: 'Draw History',
-                    drawHistoryHint: 'Tap any number below to view and replay its audio',
+                    drawHistoryHint: 'Tap any number below to switch to it, then tap "Speak Number" to listen',
                     drawHistoryEmpty: 'No history yet. Tap "Next Random Number" to start!',
                     listenBadge: 'Listen & Type',
                     labelCorrect: 'Correct',
@@ -1195,7 +1195,7 @@
                     drawNext: 'Số tiếp theo',
                     speakBtn: 'Đọc số',
                     drawHistoryTitle: 'Lịch sử quay số',
-                    drawHistoryHint: 'Chạm vào số bất kỳ bên dưới để xem lại và nghe đọc',
+                    drawHistoryHint: 'Chạm vào số bất kỳ bên dưới để xem lại, sau đó bấm "Đọc số" để nghe',
                     drawHistoryEmpty: 'Chưa có lịch sử. Chạm "Số tiếp theo" để bắt đầu!',
                     listenBadge: 'Nghe & nhập số',
                     labelCorrect: 'Đúng',
@@ -1525,7 +1525,7 @@
                     btn.textContent = num;
                     btn.addEventListener('click', () => {
                         initAudio();
-                        displayDrawNumber(num, true);
+                        displayDrawNumber(num, false);
                     });
                     drawHistoryList.appendChild(btn);
                 });
@@ -1681,7 +1681,7 @@
                         renderDrawHistory();
                         rebuildPools();
                         playFinishSound();
-                        displayDrawNumber(finalNum, true);
+                        displayDrawNumber(finalNum, false);
                     }
                 }, 55);
             }
