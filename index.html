@@ -4,36 +4,72 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>中文数字练习器 (0-99)</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Font: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
+        /* ========== 基础重置与现代配色变量 ========== */
+        :root {
+            --bg-page: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-subtle: #f1f5f9;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --primary-soft: #eef2ff;
+            --teal: #0d9488;
+            --teal-hover: #0f766e;
+            --teal-soft: #f0fdfa;
+            --success: #059669;
+            --success-soft: #ecfdf5;
+            --success-border: #a7f3d0;
+            --danger: #e11d48;
+            --danger-soft: #fff1f2;
+            --danger-border: #fecdd3;
+            --radius-lg: 1.25rem;
+            --radius-md: 0.875rem;
+            --radius-sm: 0.625rem;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 8px 24px -6px rgba(79, 70, 229, 0.16);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
             -webkit-tap-highlight-color: transparent;
+            line-height: 1.4;
         }
-        /* 数字滚动定格弹出动画 */
-        @keyframes popIn {
-            0% { transform: scale(0.86); opacity: 0.7; }
-            60% { transform: scale(1.06); opacity: 1; }
-            100% { transform: scale(1); opacity: 1; }
+
+        button, input {
+            font-family: inherit;
         }
-        .animate-pop {
-            animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+            transition: transform 0.12s ease, background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
         }
-        /* 音频播放波纹动画 */
-        @keyframes pulseRing {
-            0% { transform: scale(0.95); opacity: 0.85; }
-            70% { transform: scale(1.26); opacity: 0; }
-            100% { transform: scale(1.26); opacity: 0; }
+
+        button:active:not(:disabled) {
+            transform: scale(0.97);
         }
-        .animate-pulse-ring {
-            animation: pulseRing 1.4s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+
+        button:disabled {
+            opacity: 0.52;
+            cursor: not-allowed;
         }
-        /* 隐藏数字输入框上下微调箭头 */
+
+        /* 隐藏数字输入框上下箭头 */
         input[type=number]::-webkit-inner-spin-button,
         input[type=number]::-webkit-outer-spin-button {
             -webkit-appearance: none;
@@ -42,896 +78,1811 @@
         input[type=number] {
             -moz-appearance: textfield;
         }
+
+        /* ========== 顶部导航栏 ========== */
+        .header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-inner {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.625rem;
+            min-width: 0;
+        }
+
+        .brand-logo {
+            width: 2.25rem;
+            height: 2.25rem;
+            border-radius: 0.75rem;
+            background: linear-gradient(135deg, var(--primary), var(--teal));
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--text-main);
+            white-space: nowrap;
+        }
+
+        .brand-subtitle {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            flex-wrap: wrap;
+        }
+
+        .lang-group {
+            display: inline-flex;
+            background: var(--bg-subtle);
+            padding: 2px;
+            border-radius: 0.65rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .lang-btn {
+            padding: 0.3rem 0.55rem;
+            border-radius: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .lang-btn.active {
+            background: var(--bg-card);
+            color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .icon-btn {
+            padding: 0.38rem 0.65rem;
+            border-radius: 0.65rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            border: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .icon-btn.primary-soft {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border-color: #c7d2fe;
+        }
+
+        .icon-btn.muted {
+            color: var(--danger);
+            background: var(--danger-soft);
+            border-color: var(--danger-border);
+        }
+
+        /* ========== 主体容器 ========== */
+        .container {
+            max-width: 680px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 1rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        /* 消息提示条 (替代 alert) */
+        .toast {
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius-md);
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            color: #92400e;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .toast.hidden {
+            display: none;
+        }
+
+        .toast-close {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #b45309;
+            padding: 0 0.25rem;
+        }
+
+        /* ========== 模式切换 Tab ========== */
+        .mode-tabs {
+            background: #e2e8f0;
+            padding: 0.35rem;
+            border-radius: 1rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.35rem;
+        }
+
+        .mode-tab {
+            padding: 0.65rem 0.75rem;
+            border-radius: 0.75rem;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+        }
+
+        .mode-tab.active-draw {
+            background: var(--bg-card);
+            color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .mode-tab.active-listen {
+            background: var(--bg-card);
+            color: var(--teal);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* ========== 卡片通用样式 ========== */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* ========== 全局共享控制栏 ========== */
+        .controls-card {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+        }
+
+        .control-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+        }
+
+        .control-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .chip-group {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            padding: 0.32rem 0.65rem;
+            border-radius: 0.5rem;
+            font-size: 0.78rem;
+            font-weight: 700;
+            background: var(--bg-subtle);
+            color: #475569;
+        }
+
+        .chip.active {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .custom-range {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+        }
+
+        .mini-input {
+            width: 3.4rem;
+            padding: 0.32rem 0.4rem;
+            text-align: center;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border-color);
+            background: var(--bg-page);
+            font-weight: 700;
+            color: var(--text-main);
+            font-size: 0.85rem;
+        }
+
+        .mini-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: #fff;
+        }
+
+        .btn-dark {
+            padding: 0.35rem 0.75rem;
+            border-radius: 0.5rem;
+            background: #1e293b;
+            color: #fff;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--bg-subtle);
+            width: 100%;
+        }
+
+        .speed-group {
+            display: inline-flex;
+            background: var(--bg-subtle);
+            padding: 2px;
+            border-radius: 0.6rem;
+            gap: 2px;
+        }
+
+        .speed-btn {
+            padding: 0.3rem 0.6rem;
+            border-radius: 0.48rem;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: #475569;
+        }
+
+        .speed-btn.active {
+            background: #fff;
+            color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .switch-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            user-select: none;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .switch-input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .switch-track {
+            width: 2.3rem;
+            height: 1.3rem;
+            background: #cbd5e1;
+            border-radius: 999px;
+            position: relative;
+            transition: background 0.2s ease;
+        }
+
+        .switch-track::after {
+            content: "";
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 1.05rem;
+            height: 1.05rem;
+            border-radius: 50%;
+            background: #fff;
+            transition: transform 0.2s ease;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+        }
+
+        .switch-input:checked + .switch-track {
+            background: var(--teal);
+        }
+
+        .switch-input:checked + .switch-track::after {
+            transform: translateX(1rem);
+        }
+
+        .badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 0.22rem 0.6rem;
+            border-radius: 999px;
+            background: var(--bg-subtle);
+            color: #475569;
+        }
+
+        .badge.success { background: var(--success-soft); color: var(--success); }
+        .badge.danger { background: var(--danger-soft); color: var(--danger); }
+        .badge.teal { background: var(--teal-soft); color: var(--teal); }
+
+        .btn-reset-text {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--danger);
+            padding: 0.25rem 0.55rem;
+            border-radius: 0.45rem;
+        }
+
+        .btn-reset-text:hover {
+            background: var(--danger-soft);
+        }
+
+        /* ========== 模式区显示隐藏 ========== */
+        .mode-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .mode-panel.hidden {
+            display: none;
+        }
+
+        /* ========== 模式一：随机抽号 ========== */
+        .stage-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 1.75rem 1.25rem;
+        }
+
+        .big-number {
+            font-size: clamp(5.5rem, 22vw, 8.5rem);
+            font-weight: 900;
+            line-height: 1.05;
+            letter-spacing: -0.04em;
+            color: var(--text-main);
+            margin: 0.75rem 0 1rem;
+            font-variant-numeric: tabular-nums;
+            user-select: all;
+        }
+
+        .answer-box {
+            width: 100%;
+            max-width: 400px;
+            min-height: 98px;
+            border-radius: var(--radius-md);
+            background: var(--bg-page);
+            border: 1px solid var(--border-color);
+            padding: 0.9rem 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+        }
+
+        .answer-hidden {
+            color: #94a3b8;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .answer-visible {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .answer-pinyin {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .answer-hanzi {
+            font-size: 2.1rem;
+            font-weight: 900;
+            color: var(--text-main);
+            letter-spacing: 0.08em;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .btn-outline {
+            margin-top: 0.75rem;
+            width: 100%;
+            max-width: 400px;
+            padding: 0.65rem 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid var(--border-color);
+            background: #fff;
+            color: var(--text-main);
+            font-size: 0.88rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+        }
+
+        .btn-outline:hover:not(:disabled) {
+            background: var(--bg-page);
+        }
+
+        .action-grid {
+            width: 100%;
+            max-width: 400px;
+            margin-top: 1rem;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.65rem;
+        }
+
+        @media (min-width: 480px) {
+            .action-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .btn-primary {
+            padding: 0.9rem 1rem;
+            border-radius: 0.95rem;
+            background: var(--primary);
+            color: #fff;
+            font-size: 0.95rem;
+            font-weight: 800;
+            box-shadow: var(--shadow-md);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-hover);
+        }
+
+        .btn-teal {
+            padding: 0.9rem 1rem;
+            border-radius: 0.95rem;
+            background: var(--teal);
+            color: #fff;
+            font-size: 0.95rem;
+            font-weight: 800;
+            box-shadow: 0 8px 20px -6px rgba(13, 148, 136, 0.35);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+        }
+
+        .btn-teal:hover:not(:disabled) {
+            background: var(--teal-hover);
+        }
+
+        .btn-teal-outline {
+            padding: 0.9rem 1rem;
+            border-radius: 0.95rem;
+            background: #fff;
+            color: var(--teal);
+            border: 2px solid #99f6e4;
+            font-size: 0.95rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+        }
+
+        /* ========== 模式二：盲听练习 ========== */
+        .stats-bar {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .speaker-circle {
+            width: 6.8rem;
+            height: 6.8rem;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--teal), var(--primary));
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 12px 28px -8px rgba(13, 148, 136, 0.45);
+        }
+
+        .pulse-ring {
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 4px solid #2dd4bf;
+            animation: pulseRing 1.3s ease-out infinite;
+            pointer-events: none;
+        }
+
+        .mystery-text {
+            margin-top: 0.75rem;
+            font-size: 2.25rem;
+            font-weight: 900;
+            letter-spacing: 0.12em;
+            color: #94a3b8;
+        }
+
+        .listen-hint {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .listen-form {
+            width: 100%;
+            max-width: 400px;
+            margin-top: 1.1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        @media (min-width: 480px) {
+            .listen-form {
+                flex-direction: row;
+            }
+        }
+
+        .listen-input {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            border-radius: 0.9rem;
+            border: 2px solid var(--border-color);
+            background: var(--bg-page);
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: var(--text-main);
+        }
+
+        .listen-input::placeholder {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #94a3b8;
+        }
+
+        .listen-input:focus {
+            outline: none;
+            border-color: var(--teal);
+            background: #fff;
+        }
+
+        .feedback-box {
+            width: 100%;
+            max-width: 400px;
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            border: 2px solid var(--border-color);
+            text-align: center;
+        }
+
+        .feedback-box.correct {
+            background: var(--success-soft);
+            border-color: var(--success-border);
+        }
+
+        .feedback-box.wrong {
+            background: var(--danger-soft);
+            border-color: var(--danger-border);
+        }
+
+        .feedback-title {
+            font-size: 1.05rem;
+            font-weight: 900;
+            margin-bottom: 0.2rem;
+        }
+
+        .feedback-box.correct .feedback-title { color: var(--success); }
+        .feedback-box.wrong .feedback-title { color: var(--danger); }
+
+        .feedback-detail {
+            font-size: 0.8rem;
+            color: #334155;
+            margin-bottom: 0.7rem;
+        }
+
+        .feedback-answer {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.9rem;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 0.55rem 1.1rem;
+            border-radius: 0.75rem;
+        }
+
+        .feedback-num {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--text-main);
+        }
+
+        /* ========== 历史记录卡片 ========== */
+        .history-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .history-title {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .history-hint {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+        }
+
+        .history-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .history-empty {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            font-style: italic;
+        }
+
+        .history-chip {
+            padding: 0.38rem 0.75rem;
+            border-radius: 0.65rem;
+            font-size: 0.85rem;
+            font-weight: 800;
+            background: var(--bg-subtle);
+            color: #334155;
+            border: 1px solid var(--border-color);
+        }
+
+        .history-chip:hover {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .history-chip.correct {
+            background: var(--success-soft);
+            color: var(--success);
+            border-color: var(--success-border);
+        }
+
+        .history-chip.wrong {
+            background: var(--danger-soft);
+            color: var(--danger);
+            border-color: var(--danger-border);
+        }
+
+        /* ========== 动画 ========== */
+        @keyframes popIn {
+            0% { transform: scale(0.86); opacity: 0.65; }
+            65% { transform: scale(1.06); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.26s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes pulseRing {
+            0% { transform: scale(0.95); opacity: 0.9; }
+            100% { transform: scale(1.32); opacity: 0; }
+        }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body>
 
     <!-- 顶部导航栏 -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
-        <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-teal-500 text-white flex items-center justify-center font-black text-base shadow-sm shrink-0">
-                    中
-                </div>
-                <div class="truncate">
-                    <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight truncate">
-                        中文数字练习器 (0-99)
-                    </h1>
-                    <p class="text-[11px] text-slate-500 leading-tight hidden sm:block">
-                        Mandarin Chinese Number Trainer
-                    </p>
+    <header class="header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-logo">中</div>
+                <div>
+                    <div id="appTitle" class="brand-title">中文数字练习 (0-99)</div>
+                    <div id="appSubtitle" class="brand-subtitle">Mandarin Chinese Number Trainer</div>
                 </div>
             </div>
 
-            <!-- 右上角音频控制按钮 -->
-            <div class="flex items-center gap-2 shrink-0">
-                <button id="testVoiceBtn" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 active:scale-95 text-indigo-700 text-xs font-bold border border-indigo-200/80 transition-all cursor-pointer flex items-center gap-1.5">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z"></path></svg>
-                    <span>测试发音</span>
+            <div class="header-actions">
+                <div class="lang-group" role="group" aria-label="Language switcher">
+                    <button type="button" data-lang="zh" class="lang-btn active">中文</button>
+                    <button type="button" data-lang="en" class="lang-btn">EN</button>
+                    <button type="button" data-lang="vi" class="lang-btn">VI</button>
+                </div>
+
+                <button id="testVoiceBtn" type="button" class="icon-btn primary-soft">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z"/></svg>
+                    <span id="testVoiceText">测试发音</span>
                 </button>
-                <button id="muteToggleBtn" type="button" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 border border-slate-200 transition-all cursor-pointer" title="开关提示音效">
-                    <!-- 开启音效图标 -->
-                    <svg id="soundOnIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
-                    <!-- 静音图标 -->
-                    <svg id="soundOffIcon" class="w-4 h-4 hidden text-rose-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6l4.72-4.72a.75.75 0 011.28.531V19.94a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.506-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.395C2.806 8.757 3.63 8.25 4.51 8.25H6.75z"></path></svg>
+
+                <button id="muteToggleBtn" type="button" class="icon-btn" title="Mute">
+                    <svg id="soundOnIcon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                    <svg id="soundOffIcon" class="hidden" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6l4.72-4.72a.75.75 0 011.28.531V19.94a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.506-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.395C2.806 8.757 3.63 8.25 4.51 8.25H6.75z"/></svg>
                 </button>
             </div>
         </div>
     </header>
 
     <!-- 主内容区 -->
-    <main class="max-w-2xl w-full mx-auto px-4 py-5 flex-1 flex flex-col gap-4">
+    <main class="container">
 
-        <!-- 消息提示条 (替代 alert) -->
-        <div id="toastBanner" class="hidden p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm font-medium flex items-center justify-between shadow-xs">
-            <span id="toastText">提示信息</span>
-            <button type="button" onclick="document.getElementById('toastBanner').classList.add('hidden')" class="text-amber-600 hover:text-amber-900 font-bold px-2 cursor-pointer text-base leading-none">&times;</button>
+        <!-- 提示消息条 -->
+        <div id="toastBanner" class="toast hidden">
+            <span id="toastText"></span>
+            <button id="toastCloseBtn" type="button" class="toast-close">&times;</button>
         </div>
 
-        <!-- 顶部模式切换 Tab -->
-        <section class="bg-slate-200/80 p-1.5 rounded-2xl grid grid-cols-2 gap-1.5">
-            <button id="tabDrawMode" type="button" class="py-2.5 px-4 rounded-xl text-sm sm:text-base font-bold transition-all bg-white text-indigo-700 shadow-xs cursor-pointer flex items-center justify-center gap-2">
-                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"></path></svg>
-                <span>随机抽号</span>
+        <!-- 顶部模式切换 -->
+        <div class="mode-tabs">
+            <button id="tabDrawMode" type="button" class="mode-tab active-draw">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+                <span id="tabDrawText">随机抽号</span>
             </button>
-            <button id="tabListenMode" type="button" class="py-2.5 px-4 rounded-xl text-sm sm:text-base font-bold transition-all text-slate-600 hover:text-slate-900 cursor-pointer flex items-center justify-center gap-2">
-                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z"></path></svg>
-                <span>盲听练习</span>
+            <button id="tabListenMode" type="button" class="mode-tab">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z"/></svg>
+                <span id="tabListenText">盲听练习</span>
             </button>
-        </section>
+        </div>
 
-        <!-- 共享全局控制卡片 (紧凑型) -->
-        <section class="bg-white rounded-3xl border border-slate-200 shadow-xs p-4 flex flex-col gap-3.5">
-            <!-- 第一行：范围预设与自定义 -->
-            <div class="flex flex-col gap-2">
-                <div class="flex items-center justify-between flex-wrap gap-2">
-                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">数字范围</span>
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                        <button type="button" data-min="0" data-max="99" class="range-preset px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white cursor-pointer transition-all">0-99</button>
-                        <button type="button" data-min="0" data-max="20" class="range-preset px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer transition-all">0-20</button>
-                        <button type="button" data-min="21" data-max="50" class="range-preset px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer transition-all">21-50</button>
-                        <button type="button" data-min="51" data-max="99" class="range-preset px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer transition-all">51-99</button>
-                    </div>
-                </div>
-                <div class="flex items-center justify-between gap-2 text-xs">
-                    <div class="flex items-center gap-1.5">
-                        <span class="text-slate-500 font-medium">自定义：</span>
-                        <input id="customMinInput" type="number" inputmode="numeric" min="0" max="99" value="0" class="w-14 py-1 px-2 text-center rounded-lg border border-slate-200 bg-slate-50 font-bold text-slate-800 focus:outline-none focus:border-indigo-500">
-                        <span class="text-slate-400">至</span>
-                        <input id="customMaxInput" type="number" inputmode="numeric" min="0" max="99" value="99" class="w-14 py-1 px-2 text-center rounded-lg border border-slate-200 bg-slate-50 font-bold text-slate-800 focus:outline-none focus:border-indigo-500">
-                        <button id="applyRangeBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-semibold cursor-pointer transition-all">应用</button>
-                    </div>
-                    <span id="voiceStatusBadge" class="text-[11px] font-medium text-slate-400 hidden sm:inline">语音就绪</span>
+        <!-- 共享设置面板 -->
+        <section class="card controls-card">
+            <div class="control-row">
+                <span id="labelRange" class="control-label">数字范围</span>
+                <div class="chip-group">
+                    <button type="button" data-min="0" data-max="99" class="range-preset chip active">0-99</button>
+                    <button type="button" data-min="0" data-max="20" class="range-preset chip">0-20</button>
+                    <button type="button" data-min="21" data-max="50" class="range-preset chip">21-50</button>
+                    <button type="button" data-min="51" data-max="99" class="range-preset chip">51-99</button>
                 </div>
             </div>
 
-            <hr class="border-slate-100">
+            <div class="control-row">
+                <div class="custom-range">
+                    <span id="labelCustom">自定义：</span>
+                    <input id="customMinInput" type="number" inputmode="numeric" min="0" max="99" value="0" class="mini-input">
+                    <span id="labelTo">至</span>
+                    <input id="customMaxInput" type="number" inputmode="numeric" min="0" max="99" value="99" class="mini-input">
+                    <button id="applyRangeBtn" type="button" class="btn-dark">应用</button>
+                </div>
+                <span id="voiceStatusBadge" class="badge">语音就绪</span>
+            </div>
 
-            <!-- 第二行：语速选择 & 不重复抽取开关 -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <!-- 语速 -->
-                <div class="flex items-center gap-2">
-                    <span class="text-xs font-bold text-slate-500 whitespace-nowrap">语速：</span>
-                    <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-xl">
-                        <button type="button" data-speed="0.6" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer transition-all">0.6x 慢速</button>
-                        <button type="button" data-speed="0.9" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-xs cursor-pointer transition-all">0.9x 正常</button>
-                        <button type="button" data-speed="1.1" class="speed-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer transition-all">1.1x 较快</button>
+            <div class="divider"></div>
+
+            <div class="control-row">
+                <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+                    <span id="labelSpeed" class="control-label">语速：</span>
+                    <div class="speed-group">
+                        <button type="button" data-speed="0.6" class="speed-btn">0.6x 慢速</button>
+                        <button type="button" data-speed="0.9" class="speed-btn active">0.9x 正常</button>
+                        <button type="button" data-speed="1.1" class="speed-btn">1.1x 较快</button>
                     </div>
                 </div>
 
-                <!-- 不重复抽取 & 重置 -->
-                <div class="flex items-center justify-between sm:justify-end gap-2">
-                    <label class="flex items-center gap-2 cursor-pointer select-none">
-                        <input id="noRepeatToggle" type="checkbox" class="sr-only peer">
-                        <div class="w-9 h-5 bg-slate-200 rounded-full peer peer-checked:bg-teal-600 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
-                        <span class="text-xs font-bold text-slate-700">不重复抽取</span>
+                <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+                    <label class="switch-wrap">
+                        <input id="noRepeatToggle" type="checkbox" class="switch-input">
+                        <span class="switch-track"></span>
+                        <span id="labelNoRepeat">不重复抽取</span>
                     </label>
-                    <span id="remainingBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">剩余 100</span>
-                    <button id="globalResetBtn" type="button" class="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2 py-1 rounded-lg transition-colors cursor-pointer">
-                        重置
-                    </button>
+                    <span id="remainingBadge" class="badge">共 100 个</span>
+                    <button id="globalResetBtn" type="button" class="btn-reset-text">重置</button>
                 </div>
             </div>
         </section>
 
         <!-- ==================== 模式一：随机抽号 ==================== -->
-        <div id="drawModeContainer" class="flex flex-col gap-4">
-            <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 flex flex-col items-center text-center relative overflow-hidden">
-                <!-- 柔和装饰背景 -->
-                <div class="absolute -top-16 -right-16 w-44 h-44 bg-indigo-50 rounded-full blur-3xl pointer-events-none"></div>
-                <div class="absolute -bottom-16 -left-16 w-44 h-44 bg-teal-50 rounded-full blur-3xl pointer-events-none"></div>
+        <div id="drawModeContainer" class="mode-panel">
+            <section class="card stage-card">
+                <div id="resultNumberDisplay" class="big-number">--</div>
 
-                <!-- 超大居中阿拉伯数字 -->
-                <div id="resultNumberDisplay" class="relative z-10 text-[7rem] sm:text-[9.5rem] font-black text-slate-900 tracking-tight leading-none my-3 sm:my-5 select-all tabular-nums">
-                    --
-                </div>
-
-                <!-- 汉字与拼音揭晓卡片 (默认隐藏) -->
-                <div class="relative z-10 w-full max-w-md mt-1 p-4 rounded-2xl bg-slate-50 border border-slate-200/80 min-h-[104px] flex flex-col items-center justify-center">
-                    <div id="answerHiddenState" class="flex flex-col items-center gap-1 text-slate-400">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path></svg>
-                        <span class="text-xs sm:text-sm font-medium">汉字与拼音已隐藏</span>
+                <div class="answer-box">
+                    <div id="answerHiddenState" class="answer-hidden">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+                        <span id="hiddenAnswerLabel">汉字与拼音已隐藏</span>
                     </div>
-                    <div id="answerVisibleState" class="hidden flex-col items-center">
-                        <div id="resultPinyin" class="text-xl sm:text-2xl font-bold text-indigo-600 tracking-wide mb-0.5">líng</div>
-                        <div id="resultHanzi" class="text-3xl sm:text-4xl font-black text-slate-800 tracking-widest">零</div>
+                    <div id="answerVisibleState" class="answer-visible hidden">
+                        <div id="resultPinyin" class="answer-pinyin">líng</div>
+                        <div id="resultHanzi" class="answer-hanzi">零</div>
                     </div>
                 </div>
 
-                <!-- 显示 / 隐藏 按钮 -->
-                <button id="toggleAnswerBtn" type="button" class="relative z-10 mt-3 w-full max-w-md py-2.5 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-700 font-semibold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer">
-                    <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                <button id="toggleAnswerBtn" type="button" class="btn-outline">
+                    <svg width="16" height="16" fill="none" stroke="#4f46e5" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                     <span id="toggleAnswerText">显示汉字与拼音</span>
                 </button>
 
-                <!-- 主操作按钮组 -->
-                <div class="relative z-10 w-full max-w-md grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
-                    <button id="drawNextBtn" type="button" class="w-full py-4 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-bold text-base shadow-lg shadow-indigo-200 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"></path></svg>
-                        <span>随机抽取下一个数字</span>
+                <div class="action-grid">
+                    <button id="drawNextBtn" type="button" class="btn-primary">
+                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+                        <span id="drawNextText">随机抽取下一个</span>
                     </button>
-                    <button id="speakBtn" type="button" disabled class="w-full py-4 px-5 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-[0.98] disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none disabled:cursor-not-allowed text-white font-bold text-base shadow-lg shadow-teal-200 flex items-center justify-center gap-2 transition-all cursor-pointer">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
-                        <span>朗读数字</span>
+                    <button id="speakBtn" type="button" class="btn-teal" disabled>
+                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                        <span id="speakBtnText">朗读数字</span>
                     </button>
                 </div>
             </section>
 
-            <!-- 抽号历史记录 -->
-            <section class="bg-white rounded-3xl border border-slate-200 shadow-xs p-5">
-                <div class="flex items-center justify-between mb-2">
-                    <div class="flex items-center gap-2">
-                        <h2 class="text-sm font-bold text-slate-800">抽号历史记录</h2>
-                        <span id="drawHistoryCount" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">0</span>
-                    </div>
+            <section class="card">
+                <div class="history-header">
+                    <h2 id="drawHistoryTitle" class="history-title">抽号历史记录</h2>
+                    <span id="drawHistoryCount" class="badge">0</span>
                 </div>
-                <p class="text-xs text-slate-400 mb-3">点击下方任意数字可立即切换回该数字并自动朗读</p>
-                <div id="drawHistoryList" class="flex flex-wrap gap-2 max-h-40 overflow-y-auto">
-                    <span class="text-xs text-slate-400 italic py-1">暂无记录，点击「随机抽取下一个数字」开始！</span>
-                </div>
+                <p id="drawHistoryHint" class="history-hint">点击下方任意数字可立即切换回该数字并自动朗读</p>
+                <div id="drawHistoryList" class="history-list"></div>
             </section>
         </div>
 
         <!-- ==================== 模式二：盲听练习 ==================== -->
-        <div id="listenModeContainer" class="hidden flex-col gap-4">
-            <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 flex flex-col items-center text-center relative overflow-hidden">
-                <!-- 柔和装饰背景 -->
-                <div class="absolute -top-16 -right-16 w-44 h-44 bg-teal-50 rounded-full blur-3xl pointer-events-none"></div>
-                <div class="absolute -bottom-16 -left-16 w-44 h-44 bg-indigo-50 rounded-full blur-3xl pointer-events-none"></div>
-
-                <!-- 计分板 -->
-                <div class="relative z-10 w-full flex flex-wrap items-center justify-center sm:justify-between gap-2 mb-4">
-                    <span class="text-xs font-bold text-teal-700 bg-teal-50 px-3 py-1 rounded-full">听音填数字</span>
-                    <div class="flex items-center gap-2 text-xs font-bold">
-                        <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">正确 <span id="statCorrect">0</span></span>
-                        <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700">错误 <span id="statWrong">0</span></span>
-                        <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">正确率 <span id="statAccuracy">0%</span></span>
+        <div id="listenModeContainer" class="mode-panel hidden">
+            <section class="card stage-card">
+                <div class="stats-bar">
+                    <span id="listenBadgeTitle" class="badge teal">听音填数字</span>
+                    <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
+                        <span class="badge success"><span id="labelCorrect">正确</span> <span id="statCorrect">0</span></span>
+                        <span class="badge danger"><span id="labelWrong">错误</span> <span id="statWrong">0</span></span>
+                        <span class="badge"><span id="labelAccuracy">正确率</span> <span id="statAccuracy">0%</span></span>
                     </div>
                 </div>
 
-                <!-- 脉冲喇叭与神秘数字 -->
-                <div class="relative z-10 my-2 flex flex-col items-center">
-                    <button id="listenSpeakerCircle" type="button" class="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-teal-500 to-indigo-600 text-white flex items-center justify-center shadow-lg shadow-teal-200 cursor-pointer active:scale-95 transition-transform" title="点击重听">
-                        <div id="listenPulseRing" class="hidden absolute inset-0 rounded-full border-4 border-teal-400 animate-pulse-ring"></div>
-                        <svg class="w-12 h-12 sm:w-14 sm:h-14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z"></path></svg>
-                    </button>
-                    <div id="listenMysteryText" class="mt-3 text-3xl sm:text-4xl font-black tracking-widest text-slate-400">
-                        ? ?
-                    </div>
-                    <p id="listenHintText" class="text-xs sm:text-sm text-slate-500 mt-1">
-                        点击下方「开始 / 下一题」，听音后输入数字
-                    </p>
-                </div>
+                <button id="listenSpeakerCircle" type="button" class="speaker-circle" title="Tap to replay">
+                    <div id="listenPulseRing" class="pulse-ring hidden"></div>
+                    <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z"/></svg>
+                </button>
 
-                <!-- 答案输入表单 -->
-                <form id="listenAnswerForm" class="relative z-10 w-full max-w-md flex flex-col sm:flex-row gap-2.5 mt-4">
-                    <input
-                        id="listenInput"
-                        type="number"
-                        inputmode="numeric"
-                        pattern="[0-9]*"
-                        min="0"
-                        max="99"
-                        placeholder="输入听到的数字 (0-99)"
-                        disabled
-                        autocomplete="off"
-                        class="flex-1 py-3.5 px-4 rounded-2xl border-2 border-slate-200 bg-slate-50 focus:bg-white focus:border-teal-500 focus:outline-none text-center text-2xl font-black text-slate-800 placeholder:text-sm placeholder:font-medium placeholder:text-slate-400 disabled:opacity-60 tabular-nums"
-                    >
-                    <button
-                        id="listenSubmitBtn"
-                        type="submit"
-                        disabled
-                        class="py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-bold text-base shadow-md shadow-indigo-100 transition-all cursor-pointer whitespace-nowrap"
-                    >
-                        提交对答案
-                    </button>
+                <div id="listenMysteryText" class="mystery-text">? ?</div>
+                <p id="listenHintText" class="listen-hint">点击下方「开始 / 下一题」，听音后输入数字</p>
+
+                <form id="listenAnswerForm" class="listen-form">
+                    <input id="listenInput" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="99" placeholder="输入听到的数字 (0-99)" autocomplete="off" class="listen-input" disabled>
+                    <button id="listenSubmitBtn" type="submit" class="btn-primary" disabled>提交对答案</button>
                 </form>
 
-                <!-- 即时批改反馈卡片 -->
-                <div id="listenFeedbackBox" class="hidden relative z-10 w-full max-w-md mt-4 p-4 rounded-2xl border-2 text-center animate-pop">
-                    <div id="listenFeedbackTitle" class="text-lg font-black mb-0.5">回答正确！</div>
-                    <div id="listenFeedbackDetail" class="text-xs sm:text-sm font-medium mb-3">太棒了，听得很准！</div>
-                    <div class="flex items-center justify-center gap-4 bg-white/85 rounded-xl p-3 border border-black/5">
-                        <span id="listenRevealNum" class="text-4xl font-black text-slate-900 tabular-nums">42</span>
-                        <div class="text-left">
-                            <div id="listenRevealPinyin" class="text-sm sm:text-base font-bold text-indigo-600 leading-tight">sì shí èr</div>
-                            <div id="listenRevealHanzi" class="text-xl sm:text-2xl font-black text-slate-800 leading-tight">四十二</div>
+                <div id="listenFeedbackBox" class="feedback-box hidden">
+                    <div id="listenFeedbackTitle" class="feedback-title"></div>
+                    <div id="listenFeedbackDetail" class="feedback-detail"></div>
+                    <div class="feedback-answer">
+                        <span id="listenRevealNum" class="feedback-num">0</span>
+                        <div style="text-align:left;">
+                            <div id="listenRevealPinyin" style="font-size:0.95rem;font-weight:700;color:#4f46e5;">líng</div>
+                            <div id="listenRevealHanzi" style="font-size:1.35rem;font-weight:900;color:#0f172a;">零</div>
                         </div>
                     </div>
                 </div>
 
-                <!-- 盲听主操作按钮 -->
-                <div class="relative z-10 w-full max-w-md grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">
-                    <button id="listenNextBtn" type="button" class="w-full py-4 px-5 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-[0.98] text-white font-bold text-base shadow-lg shadow-teal-200 flex items-center justify-center gap-2 transition-all cursor-pointer">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z"></path></svg>
+                <div class="action-grid">
+                    <button id="listenNextBtn" type="button" class="btn-teal">
+                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z"/></svg>
                         <span id="listenNextBtnText">开始 / 下一题</span>
                     </button>
-                    <button id="listenReplayBtn" type="button" disabled class="w-full py-4 px-5 rounded-2xl bg-white hover:bg-slate-50 active:scale-[0.98] disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed text-teal-700 border-2 border-teal-200 font-bold text-base flex items-center justify-center gap-2 transition-all cursor-pointer">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"></path></svg>
-                        <span>再听一遍</span>
+                    <button id="listenReplayBtn" type="button" class="btn-teal-outline" disabled>
+                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+                        <span id="listenReplayText">再听一遍</span>
                     </button>
                 </div>
             </section>
 
-            <!-- 盲听练习记录 -->
-            <section class="bg-white rounded-3xl border border-slate-200 shadow-xs p-5">
-                <div class="flex items-center justify-between mb-2">
-                    <div class="flex items-center gap-2">
-                        <h2 class="text-sm font-bold text-slate-800">盲听练习记录</h2>
-                        <span id="listenHistoryCount" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">0</span>
-                    </div>
+            <section class="card">
+                <div class="history-header">
+                    <h2 id="listenHistoryTitle" class="history-title">盲听练习记录</h2>
+                    <span id="listenHistoryCount" class="badge">0</span>
                 </div>
-                <p class="text-xs text-slate-400 mb-3">点击下方任意记录可重听该数字的中文发音</p>
-                <div id="listenHistoryList" class="flex flex-wrap gap-2 max-h-40 overflow-y-auto">
-                    <span class="text-xs text-slate-400 italic py-1">暂无答题记录，点击「开始 / 下一题」开始盲听练习！</span>
-                </div>
+                <p id="listenHistoryHint" class="history-hint">点击下方任意记录可重听该数字的中文发音</p>
+                <div id="listenHistoryList" class="history-list"></div>
             </section>
         </div>
 
     </main>
 
     <script>
-        /**
-         * ==========================================
-         * 1. 中文数字转换 (0-99 汉字与拼音)
-         * ==========================================
-         */
-        const DIGITS_HANZI = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
-        const DIGITS_PINYIN = ['líng', 'yī', 'èr', 'sān', 'sì', 'wǔ', 'liù', 'qī', 'bā', 'jiǔ'];
+        document.addEventListener('DOMContentLoaded', () => {
+            /* ========== 0. 多语言字典 (中文 / English / Tiếng Việt) ========== */
+            const I18N = {
+                zh: {
+                    docTitle: '中文数字练习器 (0-99)',
+                    appTitle: '中文数字练习 (0-99)',
+                    appSubtitle: 'Mandarin Chinese Number Trainer',
+                    testVoice: '测试发音',
+                    muteTitle: '开关提示音效',
+                    tabDraw: '随机抽号',
+                    tabListen: '盲听练习',
+                    labelRange: '数字范围',
+                    labelCustom: '自定义：',
+                    labelTo: '至',
+                    btnApply: '应用',
+                    voiceReady: '语音就绪',
+                    voiceSpeaking: '正在朗读...',
+                    voiceError: '请检查静音/语音包',
+                    labelSpeed: '语速：',
+                    speedSlow: '0.6x 慢速',
+                    speedNormal: '0.9x 正常',
+                    speedFast: '1.1x 较快',
+                    labelNoRepeat: '不重复抽取',
+                    remainingTotal: (total) => `共 ${total} 个`,
+                    remainingLeft: (left, total) => `剩余 ${left}/${total}`,
+                    btnReset: '重置',
+                    hiddenAnswer: '汉字与拼音已隐藏',
+                    showAnswer: '显示汉字与拼音',
+                    hideAnswer: '隐藏汉字与拼音',
+                    drawNext: '随机抽取下一个',
+                    speakBtn: '朗读数字',
+                    drawHistoryTitle: '抽号历史记录',
+                    drawHistoryHint: '点击下方任意数字可立即切换回该数字并自动朗读',
+                    drawHistoryEmpty: '暂无记录，点击「随机抽取下一个」开始！',
+                    listenBadge: '听音填数字',
+                    labelCorrect: '正确',
+                    labelWrong: '错误',
+                    labelAccuracy: '正确率',
+                    listenHintIdle: '点击下方「开始 / 下一题」，听音后输入数字',
+                    listenHintActive: '请听发音并输入对应的阿拉伯数字',
+                    listenHintDone: '点击「下一题」继续练习',
+                    listenPlaceholder: '输入听到的数字 (0-99)',
+                    listenSubmit: '提交对答案',
+                    listenStartNext: '开始 / 下一题',
+                    listenSkipNext: '跳过 / 下一题',
+                    listenNext: '下一题',
+                    listenReplay: '再听一遍',
+                    listenSpeakerTitle: '点击重听',
+                    listenHistoryTitle: '盲听练习记录',
+                    listenHistoryHint: '点击下方任意记录可重听该数字的中文发音',
+                    listenHistoryEmpty: '暂无答题记录，点击「开始 / 下一题」开始盲听练习！',
+                    feedbackCorrectTitle: '✅ 回答正确！',
+                    feedbackCorrectDetail: '太棒了，听得很准！',
+                    feedbackWrongTitle: (g) => `❌ 回答错误，你输入的是 ${g}`,
+                    feedbackWrongDetail: '正确答案如下，点击「再听一遍」巩固记忆：',
+                    itemCorrectTitle: (n) => `答对了！点击重听 ${n}`,
+                    itemWrongTitle: (n, g) => `正确答案 ${n}（你填了 ${g}），点击重听`,
+                    toastNoSpeech: '当前浏览器不支持语音合成，建议使用 Safari 或 Chrome 打开。',
+                    toastSpeakFail: '发音失败，请确认手机未开启静音且已安装中文语音包。',
+                    toastDrawEmpty: '当前范围内的数字已全部抽完！请点击「重置」或切换范围。',
+                    toastListenEmpty: '当前范围内的盲听题目已全部练完！请点击「重置」或切换范围。',
+                    toastEnterNumber: '请先输入你听到的数字再提交！',
+                    toastInvalidNumber: '请输入 0 到 99 之间的有效数字。',
+                    toastInvalidRange: '请输入有效的范围（0 到 99，且最小值不大于最大值）。',
+                    toastRangeUpdated: (a, b) => `已切换范围：${a} - ${b}`,
+                    toastDrawReset: '抽号历史与题池已重置。',
+                    toastListenReset: '盲听成绩与记录已重置。'
+                },
+                en: {
+                    docTitle: 'Mandarin Number Trainer (0-99)',
+                    appTitle: 'Mandarin Number Trainer',
+                    appSubtitle: '0–99 Random Draw & Listening Practice',
+                    testVoice: 'Test Voice',
+                    muteTitle: 'Toggle sound effects',
+                    tabDraw: 'Random Draw',
+                    tabListen: 'Blind Listening',
+                    labelRange: 'Range',
+                    labelCustom: 'Custom:',
+                    labelTo: 'to',
+                    btnApply: 'Apply',
+                    voiceReady: 'Audio Ready',
+                    voiceSpeaking: 'Speaking...',
+                    voiceError: 'Check mute / voice pack',
+                    labelSpeed: 'Speed:',
+                    speedSlow: '0.6x Slow',
+                    speedNormal: '0.9x Normal',
+                    speedFast: '1.1x Fast',
+                    labelNoRepeat: 'No Repeats',
+                    remainingTotal: (total) => `${total} total`,
+                    remainingLeft: (left, total) => `${left}/${total} left`,
+                    btnReset: 'Reset',
+                    hiddenAnswer: 'Hanzi & Pinyin hidden',
+                    showAnswer: 'Show Hanzi & Pinyin',
+                    hideAnswer: 'Hide Hanzi & Pinyin',
+                    drawNext: 'Next Random Number',
+                    speakBtn: 'Speak Number',
+                    drawHistoryTitle: 'Draw History',
+                    drawHistoryHint: 'Tap any number below to view and replay its audio',
+                    drawHistoryEmpty: 'No history yet. Tap "Next Random Number" to start!',
+                    listenBadge: 'Listen & Type',
+                    labelCorrect: 'Correct',
+                    labelWrong: 'Wrong',
+                    labelAccuracy: 'Accuracy',
+                    listenHintIdle: 'Tap "Start / Next Question", listen, and type the number',
+                    listenHintActive: 'Listen carefully and enter the Arabic numeral',
+                    listenHintDone: 'Tap "Next Question" to continue practicing',
+                    listenPlaceholder: 'Enter number (0-99)',
+                    listenSubmit: 'Submit Answer',
+                    listenStartNext: 'Start / Next Question',
+                    listenSkipNext: 'Skip / Next Question',
+                    listenNext: 'Next Question',
+                    listenReplay: 'Replay Audio',
+                    listenSpeakerTitle: 'Tap to replay',
+                    listenHistoryTitle: 'Listening History',
+                    listenHistoryHint: 'Tap any badge below to replay its Mandarin audio',
+                    listenHistoryEmpty: 'No attempts yet. Tap "Start / Next Question" to practice!',
+                    feedbackCorrectTitle: '✅ Correct!',
+                    feedbackCorrectDetail: 'Great job! Your listening is sharp.',
+                    feedbackWrongTitle: (g) => `❌ Wrong — you typed ${g}`,
+                    feedbackWrongDetail: 'Correct answer below. Tap "Replay Audio" to review:',
+                    itemCorrectTitle: (n) => `Correct! Tap to replay ${n}`,
+                    itemWrongTitle: (n, g) => `Answer: ${n} (you typed ${g}). Tap to replay`,
+                    toastNoSpeech: 'Speech synthesis is not supported. Please use Safari or Chrome.',
+                    toastSpeakFail: 'Audio failed. Check mute switch and ensure a Chinese voice pack is installed.',
+                    toastDrawEmpty: 'All numbers in this range have been drawn! Tap "Reset" or change range.',
+                    toastListenEmpty: 'All listening items completed! Tap "Reset" or change range.',
+                    toastEnterNumber: 'Please enter the number you heard first!',
+                    toastInvalidNumber: 'Please enter a valid number between 0 and 99.',
+                    toastInvalidRange: 'Please enter a valid range (0–99, Min ≤ Max).',
+                    toastRangeUpdated: (a, b) => `Range updated: ${a} - ${b}`,
+                    toastDrawReset: 'Draw history and pool have been reset.',
+                    toastListenReset: 'Listening stats and history have been reset.'
+                },
+                vi: {
+                    docTitle: 'Luyện Số Tiếng Trung (0-99)',
+                    appTitle: 'Luyện Số Tiếng Trung',
+                    appSubtitle: 'Quay số ngẫu nhiên & Nghe đoán số (0–99)',
+                    testVoice: 'Thử âm thanh',
+                    muteTitle: 'Bật/tắt hiệu ứng âm thanh',
+                    tabDraw: 'Quay số ngẫu nhiên',
+                    tabListen: 'Nghe đoán số',
+                    labelRange: 'Phạm vi số',
+                    labelCustom: 'Tùy chỉnh:',
+                    labelTo: 'đến',
+                    btnApply: 'Áp dụng',
+                    voiceReady: 'Âm thanh sẵn sàng',
+                    voiceSpeaking: 'Đang đọc...',
+                    voiceError: 'Kiểm tra âm lượng / gói giọng nói',
+                    labelSpeed: 'Tốc độ:',
+                    speedSlow: '0.6x Chậm',
+                    speedNormal: '0.9x Vừa',
+                    speedFast: '1.1x Nhanh',
+                    labelNoRepeat: 'Không lặp lại',
+                    remainingTotal: (total) => `Tổng ${total}`,
+                    remainingLeft: (left, total) => `Còn lại ${left}/${total}`,
+                    btnReset: 'Đặt lại',
+                    hiddenAnswer: 'Đã ẩn chữ Hán & Pinyin',
+                    showAnswer: 'Hiện chữ Hán & Pinyin',
+                    hideAnswer: 'Ẩn chữ Hán & Pinyin',
+                    drawNext: 'Số tiếp theo',
+                    speakBtn: 'Đọc số',
+                    drawHistoryTitle: 'Lịch sử quay số',
+                    drawHistoryHint: 'Chạm vào số bất kỳ bên dưới để xem lại và nghe đọc',
+                    drawHistoryEmpty: 'Chưa có lịch sử. Chạm "Số tiếp theo" để bắt đầu!',
+                    listenBadge: 'Nghe & nhập số',
+                    labelCorrect: 'Đúng',
+                    labelWrong: 'Sai',
+                    labelAccuracy: 'Tỷ lệ đúng',
+                    listenHintIdle: 'Chạm "Bắt đầu / Câu tiếp", nghe rồi nhập số',
+                    listenHintActive: 'Hãy nghe kỹ và nhập chữ số tương ứng',
+                    listenHintDone: 'Chạm "Câu tiếp" để tiếp tục luyện tập',
+                    listenPlaceholder: 'Nhập số nghe được (0-99)',
+                    listenSubmit: 'Kiểm tra',
+                    listenStartNext: 'Bắt đầu / Câu tiếp',
+                    listenSkipNext: 'Bỏ qua / Câu tiếp',
+                    listenNext: 'Câu tiếp',
+                    listenReplay: 'Nghe lại',
+                    listenSpeakerTitle: 'Chạm để nghe lại',
+                    listenHistoryTitle: 'Lịch sử nghe',
+                    listenHistoryHint: 'Chạm vào mục bất kỳ bên dưới để nghe lại âm tiếng Trung',
+                    listenHistoryEmpty: 'Chưa có lượt trả lời. Chạm "Bắt đầu / Câu tiếp" để luyện!',
+                    feedbackCorrectTitle: '✅ Chính xác!',
+                    feedbackCorrectDetail: 'Tuyệt vời! Bạn nghe rất chuẩn.',
+                    feedbackWrongTitle: (g) => `❌ Chưa đúng — bạn nhập ${g}`,
+                    feedbackWrongDetail: 'Đáp án đúng ở bên dưới. Chạm "Nghe lại" để ghi nhớ:',
+                    itemCorrectTitle: (n) => `Đúng rồi! Chạm để nghe lại ${n}`,
+                    itemWrongTitle: (n, g) => `Đáp án: ${n} (bạn nhập ${g}). Chạm để nghe lại`,
+                    toastNoSpeech: 'Trình duyệt không hỗ trợ đọc giọng nói. Hãy mở bằng Safari hoặc Chrome.',
+                    toastSpeakFail: 'Không thể phát âm. Vui lòng tắt chế độ im lặng và kiểm tra gói tiếng Trung.',
+                    toastDrawEmpty: 'Đã quay hết số trong phạm vi này! Hãy bấm "Đặt lại" hoặc đổi phạm vi.',
+                    toastListenEmpty: 'Đã hoàn thành tất cả số trong phạm vi này! Hãy bấm "Đặt lại".',
+                    toastEnterNumber: 'Vui lòng nhập số bạn nghe được trước khi kiểm tra!',
+                    toastInvalidNumber: 'Vui lòng nhập số hợp lệ từ 0 đến 99.',
+                    toastInvalidRange: 'Phạm vi không hợp lệ (0–99, số nhỏ ≤ số lớn).',
+                    toastRangeUpdated: (a, b) => `Đã đổi phạm vi: ${a} - ${b}`,
+                    toastDrawReset: 'Đã đặt lại lịch sử quay số.',
+                    toastListenReset: 'Đã đặt lại thành tích và lịch sử nghe.'
+                }
+            };
 
-        function getChineseNumberInfo(n) {
-            if (n < 10) {
-                return { hanzi: DIGITS_HANZI[n], pinyin: DIGITS_PINYIN[n] };
+            /* ========== 1. 状态变量 ========== */
+            let currentLang = 'zh';
+            let currentMode = 'draw';
+            let rangeMin = 0;
+            let rangeMax = 99;
+            let speechRate = 0.9;
+            let noRepeat = false;
+            let isMuted = false;
+
+            let drawPool = [];
+            let drawnHistory = [];
+            let currentDrawNum = null;
+            let isRolling = false;
+            let showAnswer = false;
+
+            let listenPool = [];
+            let listenCurrentNum = null;
+            let listenAnswered = false;
+            let listenStats = { correct: 0, wrong: 0 };
+            let listenHistory = [];
+
+            let audioCtx = null;
+            let preferredVoice = null;
+            let toastTimer = null;
+
+            /* ========== 2. DOM 元素引用 ========== */
+            const el = (id) => document.getElementById(id);
+
+            const langButtons = document.querySelectorAll('.lang-btn');
+            const presetButtons = document.querySelectorAll('.range-preset');
+            const speedButtons = document.querySelectorAll('.speed-btn');
+
+            const toastBanner = el('toastBanner');
+            const toastText = el('toastText');
+            const toastCloseBtn = el('toastCloseBtn');
+
+            const tabDrawMode = el('tabDrawMode');
+            const tabListenMode = el('tabListenMode');
+            const drawModeContainer = el('drawModeContainer');
+            const listenModeContainer = el('listenModeContainer');
+
+            const customMinInput = el('customMinInput');
+            const customMaxInput = el('customMaxInput');
+            const applyRangeBtn = el('applyRangeBtn');
+            const noRepeatToggle = el('noRepeatToggle');
+            const remainingBadge = el('remainingBadge');
+            const globalResetBtn = el('globalResetBtn');
+            const voiceStatusBadge = el('voiceStatusBadge');
+
+            const testVoiceBtn = el('testVoiceBtn');
+            const muteToggleBtn = el('muteToggleBtn');
+            const soundOnIcon = el('soundOnIcon');
+            const soundOffIcon = el('soundOffIcon');
+
+            const resultNumberDisplay = el('resultNumberDisplay');
+            const answerHiddenState = el('answerHiddenState');
+            const answerVisibleState = el('answerVisibleState');
+            const resultPinyin = el('resultPinyin');
+            const resultHanzi = el('resultHanzi');
+            const toggleAnswerBtn = el('toggleAnswerBtn');
+            const toggleAnswerText = el('toggleAnswerText');
+            const drawNextBtn = el('drawNextBtn');
+            const speakBtn = el('speakBtn');
+            const drawHistoryList = el('drawHistoryList');
+            const drawHistoryCount = el('drawHistoryCount');
+
+            const statCorrect = el('statCorrect');
+            const statWrong = el('statWrong');
+            const statAccuracy = el('statAccuracy');
+            const listenSpeakerCircle = el('listenSpeakerCircle');
+            const listenPulseRing = el('listenPulseRing');
+            const listenMysteryText = el('listenMysteryText');
+            const listenHintText = el('listenHintText');
+            const listenAnswerForm = el('listenAnswerForm');
+            const listenInput = el('listenInput');
+            const listenSubmitBtn = el('listenSubmitBtn');
+            const listenFeedbackBox = el('listenFeedbackBox');
+            const listenFeedbackTitle = el('listenFeedbackTitle');
+            const listenFeedbackDetail = el('listenFeedbackDetail');
+            const listenRevealNum = el('listenRevealNum');
+            const listenRevealPinyin = el('listenRevealPinyin');
+            const listenRevealHanzi = el('listenRevealHanzi');
+            const listenNextBtn = el('listenNextBtn');
+            const listenNextBtnText = el('listenNextBtnText');
+            const listenReplayBtn = el('listenReplayBtn');
+            const listenHistoryList = el('listenHistoryList');
+            const listenHistoryCount = el('listenHistoryCount');
+
+            /* ========== 3. 工具函数 ========== */
+            function t(key, ...args) {
+                const val = I18N[currentLang][key];
+                return typeof val === 'function' ? val(...args) : val;
             }
-            const tens = Math.floor(n / 10);
-            const ones = n % 10;
-            if (n < 20) {
+
+            const DIGITS_HANZI = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+            const DIGITS_PINYIN = ['líng', 'yī', 'èr', 'sān', 'sì', 'wǔ', 'liù', 'qī', 'bā', 'jiǔ'];
+
+            function getChineseNumberInfo(n) {
+                if (n < 10) {
+                    return { hanzi: DIGITS_HANZI[n], pinyin: DIGITS_PINYIN[n] };
+                }
+                const tens = Math.floor(n / 10);
+                const ones = n % 10;
+                if (n < 20) {
+                    return {
+                        hanzi: ones === 0 ? '十' : '十' + DIGITS_HANZI[ones],
+                        pinyin: ones === 0 ? 'shí' : 'shí ' + DIGITS_PINYIN[ones]
+                    };
+                }
                 return {
-                    hanzi: ones === 0 ? '十' : '十' + DIGITS_HANZI[ones],
-                    pinyin: ones === 0 ? 'shí' : 'shí ' + DIGITS_PINYIN[ones]
+                    hanzi: DIGITS_HANZI[tens] + '十' + (ones === 0 ? '' : DIGITS_HANZI[ones]),
+                    pinyin: DIGITS_PINYIN[tens] + ' shí' + (ones === 0 ? '' : ' ' + DIGITS_PINYIN[ones])
                 };
             }
-            return {
-                hanzi: DIGITS_HANZI[tens] + '十' + (ones === 0 ? '' : DIGITS_HANZI[ones]),
-                pinyin: DIGITS_PINYIN[tens] + ' shí' + (ones === 0 ? '' : ' ' + DIGITS_PINYIN[ones])
-            };
-        }
 
-        /**
-         * ==========================================
-         * 2. Web Audio API 提示音效
-         * ==========================================
-         */
-        let audioCtx = null;
-        let isMuted = false;
+            function showToast(msg) {
+                toastText.textContent = msg;
+                toastBanner.classList.remove('hidden');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => toastBanner.classList.add('hidden'), 4200);
+            }
 
-        function initAudio() {
-            if (!audioCtx) {
-                const AudioContext = window.AudioContext || window.webkitAudioContext;
-                if (AudioContext) {
-                    audioCtx = new AudioContext();
+            /* ========== 4. Web Audio 合成音效 ========== */
+            function initAudio() {
+                if (!audioCtx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (AC) audioCtx = new AC();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
                 }
             }
-            if (audioCtx && audioCtx.state === 'suspended') {
-                audioCtx.resume().catch(() => {});
-            }
-        }
 
-        function playTickSound() {
-            if (isMuted || !audioCtx) return;
-            try {
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(520, audioCtx.currentTime);
-                gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.045);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + 0.05);
-            } catch (e) {}
-        }
-
-        function playFinishSound() {
-            if (isMuted || !audioCtx) return;
-            try {
-                [523.25, 659.25].forEach((freq, idx) => {
+            function playTone(freq, duration, volume, type = 'sine', delay = 0) {
+                if (isMuted || !audioCtx) return;
+                try {
                     const osc = audioCtx.createOscillator();
                     const gain = audioCtx.createGain();
-                    osc.type = 'sine';
-                    const start = audioCtx.currentTime + idx * 0.07;
+                    osc.type = type;
+                    const start = audioCtx.currentTime + delay;
                     osc.frequency.setValueAtTime(freq, start);
-                    gain.gain.setValueAtTime(0.09, start);
-                    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.24);
+                    gain.gain.setValueAtTime(volume, start);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
                     osc.connect(gain);
                     gain.connect(audioCtx.destination);
                     osc.start(start);
-                    osc.stop(start + 0.25);
-                });
-            } catch (e) {}
-        }
+                    osc.stop(start + duration + 0.01);
+                } catch (err) {}
+            }
 
-        function playFeedbackSound(isCorrect) {
-            if (isMuted || !audioCtx) return;
-            try {
+            function playTickSound() {
+                playTone(520, 0.045, 0.04, 'sine');
+            }
+
+            function playFinishSound() {
+                playTone(523.25, 0.22, 0.09, 'sine', 0);
+                playTone(659.25, 0.24, 0.09, 'sine', 0.07);
+            }
+
+            function playFeedbackSound(isCorrect) {
                 if (isCorrect) {
-                    [587.33, 880.0].forEach((freq, idx) => {
-                        const osc = audioCtx.createOscillator();
-                        const gain = audioCtx.createGain();
-                        osc.type = 'sine';
-                        const start = audioCtx.currentTime + idx * 0.08;
-                        osc.frequency.setValueAtTime(freq, start);
-                        gain.gain.setValueAtTime(0.11, start);
-                        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
-                        osc.connect(gain);
-                        gain.connect(audioCtx.destination);
-                        osc.start(start);
-                        osc.stop(start + 0.3);
-                    });
+                    playTone(587.33, 0.24, 0.11, 'sine', 0);
+                    playTone(880.0, 0.28, 0.11, 'sine', 0.08);
                 } else {
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(240, audioCtx.currentTime);
-                    osc.frequency.exponentialRampToValueAtTime(175, audioCtx.currentTime + 0.22);
-                    gain.gain.setValueAtTime(0.11, audioCtx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-                    osc.start();
-                    osc.stop(audioCtx.currentTime + 0.26);
+                    playTone(230, 0.22, 0.11, 'triangle', 0);
                 }
-            } catch (e) {}
-        }
-
-        /**
-         * ==========================================
-         * 3. 手机端兼容性优化的 SpeechSynthesis (TTS)
-         * ==========================================
-         */
-        let speechRate = 0.9;
-        let preferredVoice = null;
-
-        function loadPreferredVoice() {
-            if (!('speechSynthesis' in window)) return;
-            try {
-                const voices = window.speechSynthesis.getVoices() || [];
-                preferredVoice =
-                    voices.find(v => v.lang && v.lang.toLowerCase() === 'zh-cn') ||
-                    voices.find(v => v.lang && v.lang.toLowerCase().startsWith('zh')) ||
-                    null;
-            } catch (e) {}
-        }
-
-        if ('speechSynthesis' in window) {
-            loadPreferredVoice();
-            if (window.speechSynthesis.onvoiceschanged !== undefined) {
-                window.speechSynthesis.onvoiceschanged = loadPreferredVoice;
             }
-        }
 
-        function showToast(msg) {
-            const banner = document.getElementById('toastBanner');
-            const text = document.getElementById('toastText');
-            text.textContent = msg;
-            banner.classList.remove('hidden');
-            clearTimeout(showToast._timer);
-            showToast._timer = setTimeout(() => banner.classList.add('hidden'), 4200);
-        }
-
-        function speakText(text) {
-            if (!('speechSynthesis' in window)) {
-                showToast('当前浏览器不支持语音合成，建议使用 Safari 或 Chrome 打开。');
-                return;
+            /* ========== 5. 手机端兼容中文语音合成 (TTS) ========== */
+            function loadPreferredVoice() {
+                if (!('speechSynthesis' in window)) return;
+                try {
+                    const voices = window.speechSynthesis.getVoices() || [];
+                    preferredVoice =
+                        voices.find(v => v.lang && v.lang.toLowerCase() === 'zh-cn') ||
+                        voices.find(v => v.lang && v.lang.toLowerCase().startsWith('zh')) ||
+                        null;
+                } catch (err) {}
             }
-            try {
-                window.speechSynthesis.cancel();
-                if (window.speechSynthesis.paused) {
-                    window.speechSynthesis.resume();
+
+            if ('speechSynthesis' in window) {
+                loadPreferredVoice();
+                if (window.speechSynthesis.onvoiceschanged !== undefined) {
+                    window.speechSynthesis.onvoiceschanged = loadPreferredVoice;
                 }
-
-                const utterance = new SpeechSynthesisUtterance(text);
-                utterance.lang = 'zh-CN';
-                utterance.rate = speechRate;
-                if (!preferredVoice) loadPreferredVoice();
-                if (preferredVoice) utterance.voice = preferredVoice;
-
-                const statusBadge = document.getElementById('voiceStatusBadge');
-                const speakBtn = document.getElementById('speakBtn');
-                const pulseRing = document.getElementById('listenPulseRing');
-
-                if (statusBadge) statusBadge.textContent = '正在朗读...';
-                if (speakBtn) speakBtn.classList.add('ring-4', 'ring-teal-200');
-                if (pulseRing) pulseRing.classList.remove('hidden');
-
-                const cleanup = (msg) => {
-                    if (statusBadge) statusBadge.textContent = msg;
-                    if (speakBtn) speakBtn.classList.remove('ring-4', 'ring-teal-200');
-                    if (pulseRing) pulseRing.classList.add('hidden');
-                };
-
-                utterance.onend = () => cleanup('语音就绪');
-                utterance.onerror = () => cleanup('请检查静音/语音包');
-
-                window.speechSynthesis.speak(utterance);
-            } catch (e) {
-                showToast('发音失败，请确认手机未开启静音且已安装中文语音包。');
             }
-        }
 
-        /**
-         * ==========================================
-         * 4. 状态管理与核心逻辑
-         * ==========================================
-         */
-        let currentMode = 'draw'; // 'draw' | 'listen'
-        let rangeMin = 0;
-        let rangeMax = 99;
-        let noRepeat = false;
+            function speakText(text) {
+                if (!('speechSynthesis' in window)) {
+                    showToast(t('toastNoSpeech'));
+                    return;
+                }
+                try {
+                    window.speechSynthesis.cancel();
+                    if (window.speechSynthesis.paused) {
+                        window.speechSynthesis.resume();
+                    }
 
-        // 随机抽号状态
-        let drawPool = [];
-        let drawnHistory = [];
-        let currentDrawNum = null;
-        let isRolling = false;
-        let showAnswer = false;
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'zh-CN';
+                    utterance.rate = speechRate;
+                    if (!preferredVoice) loadPreferredVoice();
+                    if (preferredVoice) utterance.voice = preferredVoice;
 
-        // 盲听练习状态
-        let listenPool = [];
-        let listenCurrentNum = null;
-        let listenAnswered = false;
-        let listenStats = { correct: 0, wrong: 0 };
-        let listenHistory = []; // { num, guess, isCorrect }
+                    voiceStatusBadge.textContent = t('voiceSpeaking');
+                    listenPulseRing.classList.remove('hidden');
 
-        // DOM 元素
-        const tabDrawMode = document.getElementById('tabDrawMode');
-        const tabListenMode = document.getElementById('tabListenMode');
-        const drawModeContainer = document.getElementById('drawModeContainer');
-        const listenModeContainer = document.getElementById('listenModeContainer');
-        const remainingBadge = document.getElementById('remainingBadge');
+                    utterance.onend = () => {
+                        voiceStatusBadge.textContent = t('voiceReady');
+                        listenPulseRing.classList.add('hidden');
+                    };
+                    utterance.onerror = () => {
+                        voiceStatusBadge.textContent = t('voiceError');
+                        listenPulseRing.classList.add('hidden');
+                    };
 
-        const resultNumberDisplay = document.getElementById('resultNumberDisplay');
-        const answerHiddenState = document.getElementById('answerHiddenState');
-        const answerVisibleState = document.getElementById('answerVisibleState');
-        const resultPinyin = document.getElementById('resultPinyin');
-        const resultHanzi = document.getElementById('resultHanzi');
-        const toggleAnswerBtn = document.getElementById('toggleAnswerBtn');
-        const toggleAnswerText = document.getElementById('toggleAnswerText');
-        const drawNextBtn = document.getElementById('drawNextBtn');
-        const speakBtn = document.getElementById('speakBtn');
-        const drawHistoryList = document.getElementById('drawHistoryList');
-        const drawHistoryCount = document.getElementById('drawHistoryCount');
-
-        const statCorrect = document.getElementById('statCorrect');
-        const statWrong = document.getElementById('statWrong');
-        const statAccuracy = document.getElementById('statAccuracy');
-        const listenSpeakerCircle = document.getElementById('listenSpeakerCircle');
-        const listenMysteryText = document.getElementById('listenMysteryText');
-        const listenHintText = document.getElementById('listenHintText');
-        const listenAnswerForm = document.getElementById('listenAnswerForm');
-        const listenInput = document.getElementById('listenInput');
-        const listenSubmitBtn = document.getElementById('listenSubmitBtn');
-        const listenFeedbackBox = document.getElementById('listenFeedbackBox');
-        const listenFeedbackTitle = document.getElementById('listenFeedbackTitle');
-        const listenFeedbackDetail = document.getElementById('listenFeedbackDetail');
-        const listenRevealNum = document.getElementById('listenRevealNum');
-        const listenRevealPinyin = document.getElementById('listenRevealPinyin');
-        const listenRevealHanzi = document.getElementById('listenRevealHanzi');
-        const listenNextBtn = document.getElementById('listenNextBtn');
-        const listenNextBtnText = document.getElementById('listenNextBtnText');
-        const listenReplayBtn = document.getElementById('listenReplayBtn');
-        const listenHistoryList = document.getElementById('listenHistoryList');
-        const listenHistoryCount = document.getElementById('listenHistoryCount');
-
-        function rebuildPools() {
-            drawPool = [];
-            listenPool = [];
-            const usedListen = new Set(listenHistory.map(item => item.num));
-            const usedDraw = new Set(drawnHistory);
-            for (let i = rangeMin; i <= rangeMax; i++) {
-                if (!noRepeat || !usedDraw.has(i)) drawPool.push(i);
-                if (!noRepeat || !usedListen.has(i)) listenPool.push(i);
+                    window.speechSynthesis.speak(utterance);
+                } catch (err) {
+                    listenPulseRing.classList.add('hidden');
+                    showToast(t('toastSpeakFail'));
+                }
             }
-            updateRemainingBadge();
-        }
 
-        function updateRemainingBadge() {
-            const total = rangeMax - rangeMin + 1;
-            if (!noRepeat) {
-                remainingBadge.textContent = `共 ${total} 个`;
-            } else {
-                const remain = currentMode === 'draw' ? drawPool.length : listenPool.length;
-                remainingBadge.textContent = `剩余 ${remain}/${total}`;
+            /* ========== 6. 界面渲染与核心业务逻辑 ========== */
+            function rebuildPools() {
+                drawPool = [];
+                listenPool = [];
+                const usedDraw = new Set(drawnHistory);
+                const usedListen = new Set(listenHistory.map(item => item.num));
+                for (let i = rangeMin; i <= rangeMax; i++) {
+                    if (!noRepeat || !usedDraw.has(i)) drawPool.push(i);
+                    if (!noRepeat || !usedListen.has(i)) listenPool.push(i);
+                }
+                updateRemainingBadge();
             }
-        }
 
-        function switchMode(mode) {
-            currentMode = mode;
-            if (mode === 'draw') {
-                tabDrawMode.className = 'py-2.5 px-4 rounded-xl text-sm sm:text-base font-bold transition-all bg-white text-indigo-700 shadow-xs cursor-pointer flex items-center justify-center gap-2';
-                tabListenMode.className = 'py-2.5 px-4 rounded-xl text-sm sm:text-base font-bold transition-all text-slate-600 hover:text-slate-900 cursor-pointer flex items-center justify-center gap-2';
-                drawModeContainer.classList.remove('hidden');
-                listenModeContainer.classList.add('hidden');
-            } else {
-                tabListenMode.className = 'py-2.5 px-4 rounded-xl text-sm sm:text-base font-bold transition-all bg-white text-teal-700 shadow-xs cursor-pointer flex items-center justify-center gap-2';
-                tabDrawMode.className = 'py-2.5 px-4 rounded-xl text-sm sm:text-base font-bold transition-all text-slate-600 hover:text-slate-900 cursor-pointer flex items-center justify-center gap-2';
-                drawModeContainer.classList.add('hidden');
-                listenModeContainer.classList.remove('hidden');
-            }
-            updateRemainingBadge();
-        }
-
-        function setAnswerVisibility(visible) {
-            showAnswer = visible;
-            if (visible && currentDrawNum !== null) {
-                answerHiddenState.classList.add('hidden');
-                answerVisibleState.classList.remove('hidden');
-                answerVisibleState.classList.add('flex');
-                toggleAnswerText.textContent = '隐藏汉字与拼音';
-            } else {
-                answerHiddenState.classList.remove('hidden');
-                answerVisibleState.classList.add('hidden');
-                answerVisibleState.classList.remove('flex');
-                toggleAnswerText.textContent = '显示汉字与拼音';
-            }
-        }
-
-        function displayDrawNumber(n, autoSpeak = false) {
-            currentDrawNum = n;
-            const info = getChineseNumberInfo(n);
-            resultNumberDisplay.textContent = n;
-            resultNumberDisplay.classList.remove('animate-pop');
-            void resultNumberDisplay.offsetWidth;
-            resultNumberDisplay.classList.add('animate-pop');
-
-            resultHanzi.textContent = info.hanzi;
-            resultPinyin.textContent = info.pinyin;
-            speakBtn.disabled = false;
-            setAnswerVisibility(false);
-
-            if (autoSpeak) speakText(info.hanzi);
-        }
-
-        function drawNextNumber() {
-            if (isRolling) return;
-            rebuildPools();
-            if (drawPool.length === 0) {
-                showToast('当前范围内的数字已全部抽完！请点击「重置」或切换范围。');
-                return;
-            }
-            initAudio();
-            isRolling = true;
-            drawNextBtn.disabled = true;
-
-            const finalNum = drawPool[Math.floor(Math.random() * drawPool.length)];
-            let ticks = 0;
-            const totalTicks = 8;
-
-            const timer = setInterval(() => {
-                ticks++;
-                if (ticks < totalTicks) {
-                    const randDisplay = rangeMin + Math.floor(Math.random() * (rangeMax - rangeMin + 1));
-                    resultNumberDisplay.textContent = randDisplay;
-                    playTickSound();
+            function updateRemainingBadge() {
+                const total = rangeMax - rangeMin + 1;
+                if (!noRepeat) {
+                    remainingBadge.textContent = t('remainingTotal', total);
                 } else {
-                    clearInterval(timer);
-                    isRolling = false;
-                    drawNextBtn.disabled = false;
-                    drawnHistory.unshift(finalNum);
-                    renderDrawHistory();
-                    rebuildPools();
-                    playFinishSound();
-                    displayDrawNumber(finalNum, true);
+                    const left = currentMode === 'draw' ? drawPool.length : listenPool.length;
+                    remainingBadge.textContent = t('remainingLeft', left, total);
                 }
-            }, 55);
-        }
-
-        function renderDrawHistory() {
-            drawHistoryCount.textContent = drawnHistory.length;
-            if (drawnHistory.length === 0) {
-                drawHistoryList.innerHTML = '<span class="text-xs text-slate-400 italic py-1">暂无记录，点击「随机抽取下一个数字」开始！</span>';
-                return;
-            }
-            drawHistoryList.innerHTML = '';
-            drawnHistory.forEach(num => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-700 font-bold text-sm border border-slate-200/80 transition-all cursor-pointer active:scale-95';
-                btn.textContent = num;
-                btn.addEventListener('click', () => {
-                    initAudio();
-                    displayDrawNumber(num, true);
-                });
-                drawHistoryList.appendChild(btn);
-            });
-        }
-
-        // ========== 盲听练习逻辑 ==========
-        function startNextListenQuestion() {
-            rebuildPools();
-            if (listenPool.length === 0) {
-                showToast('当前范围内的盲听题目已全部练完！请点击「重置」或切换范围。');
-                return;
-            }
-            initAudio();
-            listenCurrentNum = listenPool[Math.floor(Math.random() * listenPool.length)];
-            listenAnswered = false;
-
-            listenMysteryText.textContent = '? ?';
-            listenMysteryText.className = 'mt-3 text-3xl sm:text-4xl font-black tracking-widest text-teal-600 animate-pop';
-            listenHintText.textContent = '请听发音并输入对应的阿拉伯数字';
-            listenFeedbackBox.classList.add('hidden');
-            listenInput.value = '';
-            listenInput.disabled = false;
-            listenSubmitBtn.disabled = false;
-            listenReplayBtn.disabled = false;
-            listenNextBtnText.textContent = '跳过 / 下一题';
-
-            setTimeout(() => listenInput.focus(), 80);
-            speakText(getChineseNumberInfo(listenCurrentNum).hanzi);
-        }
-
-        function checkListenAnswer(e) {
-            e.preventDefault();
-            if (listenCurrentNum === null || listenAnswered) return;
-
-            const raw = listenInput.value.trim();
-            if (raw === '') {
-                showToast('请先输入你听到的数字再提交！');
-                listenInput.focus();
-                return;
-            }
-            const guess = parseInt(raw, 10);
-            if (isNaN(guess) || guess < 0 || guess > 99) {
-                showToast('请输入 0 到 99 之间的有效数字。');
-                listenInput.focus();
-                return;
             }
 
-            initAudio();
-            listenAnswered = true;
-            listenInput.disabled = true;
-            listenSubmitBtn.disabled = true;
-            listenNextBtnText.textContent = '下一题';
-
-            const isCorrect = guess === listenCurrentNum;
-            const info = getChineseNumberInfo(listenCurrentNum);
-
-            if (isCorrect) {
-                listenStats.correct++;
-                listenFeedbackBox.className = 'relative z-10 w-full max-w-md mt-4 p-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50 text-center animate-pop';
-                listenFeedbackTitle.className = 'text-lg font-black mb-0.5 text-emerald-700';
-                listenFeedbackTitle.textContent = '✅ 回答正确！';
-                listenFeedbackDetail.className = 'text-xs sm:text-sm font-medium mb-3 text-emerald-800';
-                listenFeedbackDetail.textContent = '太棒了，听得很准！';
-            } else {
-                listenStats.wrong++;
-                listenFeedbackBox.className = 'relative z-10 w-full max-w-md mt-4 p-4 rounded-2xl border-2 border-rose-200 bg-rose-50 text-center animate-pop';
-                listenFeedbackTitle.className = 'text-lg font-black mb-0.5 text-rose-700';
-                listenFeedbackTitle.textContent = `❌ 回答错误，你输入的是 ${guess}`;
-                listenFeedbackDetail.className = 'text-xs sm:text-sm font-medium mb-3 text-rose-800';
-                listenFeedbackDetail.textContent = '正确答案如下，点击「再听一遍」巩固记忆：';
+            function setAnswerVisibility(visible) {
+                showAnswer = visible;
+                if (visible && currentDrawNum !== null) {
+                    answerHiddenState.classList.add('hidden');
+                    answerVisibleState.classList.remove('hidden');
+                    toggleAnswerText.textContent = t('hideAnswer');
+                } else {
+                    answerHiddenState.classList.remove('hidden');
+                    answerVisibleState.classList.add('hidden');
+                    toggleAnswerText.textContent = t('showAnswer');
+                }
             }
 
-            listenMysteryText.textContent = listenCurrentNum;
-            listenMysteryText.className = `mt-3 text-4xl sm:text-5xl font-black tracking-wide animate-pop ${isCorrect ? 'text-emerald-600' : 'text-rose-600'}`;
-            listenHintText.textContent = '点击「下一题」继续练习';
+            function displayDrawNumber(n, autoSpeak = false) {
+                currentDrawNum = n;
+                const info = getChineseNumberInfo(n);
+                resultNumberDisplay.textContent = n;
+                resultNumberDisplay.classList.remove('animate-pop');
+                void resultNumberDisplay.offsetWidth;
+                resultNumberDisplay.classList.add('animate-pop');
 
-            listenRevealNum.textContent = listenCurrentNum;
-            listenRevealPinyin.textContent = info.pinyin;
-            listenRevealHanzi.textContent = info.hanzi;
-            listenFeedbackBox.classList.remove('hidden');
-
-            playFeedbackSound(isCorrect);
-
-            listenHistory.unshift({ num: listenCurrentNum, guess, isCorrect });
-            updateListenStatsUI();
-            renderListenHistory();
-            rebuildPools();
-        }
-
-        function updateListenStatsUI() {
-            const total = listenStats.correct + listenStats.wrong;
-            const acc = total === 0 ? 0 : Math.round((listenStats.correct / total) * 100);
-            statCorrect.textContent = listenStats.correct;
-            statWrong.textContent = listenStats.wrong;
-            statAccuracy.textContent = `${acc}%`;
-        }
-
-        function renderListenHistory() {
-            listenHistoryCount.textContent = listenHistory.length;
-            if (listenHistory.length === 0) {
-                listenHistoryList.innerHTML = '<span class="text-xs text-slate-400 italic py-1">暂无答题记录，点击「开始 / 下一题」开始盲听练习！</span>';
-                return;
-            }
-            listenHistoryList.innerHTML = '';
-            listenHistory.forEach(item => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = `px-3 py-1.5 rounded-xl text-sm font-bold border transition-all cursor-pointer active:scale-95 ${
-                    item.isCorrect
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-                        : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
-                }`;
-                btn.textContent = `${item.isCorrect ? '✅' : '❌'} ${item.num}`;
-                btn.title = item.isCorrect
-                    ? `答对了！点击重听 ${item.num}`
-                    : `正确答案 ${item.num}（你填了 ${item.guess}），点击重听`;
-                btn.addEventListener('click', () => {
-                    speakText(getChineseNumberInfo(item.num).hanzi);
-                });
-                listenHistoryList.appendChild(btn);
-            });
-        }
-
-        /**
-         * ==========================================
-         * 5. 事件监听绑定
-         * ==========================================
-         */
-        tabDrawMode.addEventListener('click', () => switchMode('draw'));
-        tabListenMode.addEventListener('click', () => switchMode('listen'));
-
-        // 测试发音 & 静音开关
-        document.getElementById('testVoiceBtn').addEventListener('click', () => {
-            initAudio();
-            speakText('你好，一二三');
-        });
-        document.getElementById('muteToggleBtn').addEventListener('click', () => {
-            isMuted = !isMuted;
-            document.getElementById('soundOnIcon').classList.toggle('hidden', isMuted);
-            document.getElementById('soundOffIcon').classList.toggle('hidden', !isMuted);
-        });
-
-        // 范围预设
-        const presetButtons = document.querySelectorAll('.range-preset');
-        presetButtons.forEach(btn => {
-            btn.addEventListener('click', () => {
-                rangeMin = parseInt(btn.dataset.min, 10);
-                rangeMax = parseInt(btn.dataset.max, 10);
-                document.getElementById('customMinInput').value = rangeMin;
-                document.getElementById('customMaxInput').value = rangeMax;
-                presetButtons.forEach(b => {
-                    b.className = 'range-preset px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer transition-all';
-                });
-                btn.className = 'range-preset px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white cursor-pointer transition-all';
-                rebuildPools();
-            });
-        });
-
-        // 自定义范围
-        document.getElementById('applyRangeBtn').addEventListener('click', () => {
-            let minVal = parseInt(document.getElementById('customMinInput').value, 10);
-            let maxVal = parseInt(document.getElementById('customMaxInput').value, 10);
-            if (isNaN(minVal) || isNaN(maxVal) || minVal < 0 || maxVal > 99 || minVal > maxVal) {
-                showToast('请输入有效的范围（0 到 99，且最小值不大于最大值）。');
-                return;
-            }
-            rangeMin = minVal;
-            rangeMax = maxVal;
-            presetButtons.forEach(b => {
-                const match = parseInt(b.dataset.min, 10) === rangeMin && parseInt(b.dataset.max, 10) === rangeMax;
-                b.className = match
-                    ? 'range-preset px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white cursor-pointer transition-all'
-                    : 'range-preset px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer transition-all';
-            });
-            rebuildPools();
-            showToast(`已切换范围：${rangeMin} - ${rangeMax}`);
-        });
-
-        // 语速选择
-        const speedButtons = document.querySelectorAll('.speed-btn');
-        speedButtons.forEach(btn => {
-            btn.addEventListener('click', () => {
-                speechRate = parseFloat(btn.dataset.speed);
-                speedButtons.forEach(b => {
-                    b.className = 'speed-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer transition-all';
-                });
-                btn.className = 'speed-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-xs cursor-pointer transition-all';
-            });
-        });
-
-        // 不重复抽取 & 全局重置
-        document.getElementById('noRepeatToggle').addEventListener('change', (e) => {
-            noRepeat = e.target.checked;
-            rebuildPools();
-        });
-
-        document.getElementById('globalResetBtn').addEventListener('click', () => {
-            if (currentMode === 'draw') {
-                drawnHistory = [];
-                currentDrawNum = null;
-                resultNumberDisplay.textContent = '--';
-                speakBtn.disabled = true;
+                resultPinyin.textContent = info.pinyin;
+                resultHanzi.textContent = info.hanzi;
+                speakBtn.disabled = false;
                 setAnswerVisibility(false);
+
+                if (autoSpeak) speakText(info.hanzi);
+            }
+
+            function renderDrawHistory() {
+                drawHistoryCount.textContent = drawnHistory.length;
+                drawHistoryList.innerHTML = '';
+                if (drawnHistory.length === 0) {
+                    const empty = document.createElement('span');
+                    empty.className = 'history-empty';
+                    empty.textContent = t('drawHistoryEmpty');
+                    drawHistoryList.appendChild(empty);
+                    return;
+                }
+                drawnHistory.forEach(num => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'history-chip';
+                    btn.textContent = num;
+                    btn.addEventListener('click', () => {
+                        initAudio();
+                        displayDrawNumber(num, true);
+                    });
+                    drawHistoryList.appendChild(btn);
+                });
+            }
+
+            function renderListenHistory() {
+                listenHistoryCount.textContent = listenHistory.length;
+                listenHistoryList.innerHTML = '';
+                if (listenHistory.length === 0) {
+                    const empty = document.createElement('span');
+                    empty.className = 'history-empty';
+                    empty.textContent = t('listenHistoryEmpty');
+                    listenHistoryList.appendChild(empty);
+                    return;
+                }
+                listenHistory.forEach(item => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `history-chip ${item.isCorrect ? 'correct' : 'wrong'}`;
+                    btn.textContent = `${item.isCorrect ? '✅' : '❌'} ${item.num}`;
+                    btn.title = item.isCorrect
+                        ? t('itemCorrectTitle', item.num)
+                        : t('itemWrongTitle', item.num, item.guess);
+                    btn.addEventListener('click', () => {
+                        speakText(getChineseNumberInfo(item.num).hanzi);
+                    });
+                    listenHistoryList.appendChild(btn);
+                });
+            }
+
+            function updateListenStatsUI() {
+                const total = listenStats.correct + listenStats.wrong;
+                const acc = total === 0 ? 0 : Math.round((listenStats.correct / total) * 100);
+                statCorrect.textContent = listenStats.correct;
+                statWrong.textContent = listenStats.wrong;
+                statAccuracy.textContent = `${acc}%`;
+            }
+
+            function applyLanguage(lang) {
+                currentLang = lang;
+                document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+                document.title = t('docTitle');
+
+                langButtons.forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.lang === lang);
+                });
+
+                el('appTitle').textContent = t('appTitle');
+                el('appSubtitle').textContent = t('appSubtitle');
+                el('testVoiceText').textContent = t('testVoice');
+                muteToggleBtn.title = t('muteTitle');
+                el('tabDrawText').textContent = t('tabDraw');
+                el('tabListenText').textContent = t('tabListen');
+                el('labelRange').textContent = t('labelRange');
+                el('labelCustom').textContent = t('labelCustom');
+                el('labelTo').textContent = t('labelTo');
+                applyRangeBtn.textContent = t('btnApply');
+                voiceStatusBadge.textContent = t('voiceReady');
+                el('labelSpeed').textContent = t('labelSpeed');
+                el('labelNoRepeat').textContent = t('labelNoRepeat');
+                globalResetBtn.textContent = t('btnReset');
+
+                const speedMap = { '0.6': t('speedSlow'), '0.9': t('speedNormal'), '1.1': t('speedFast') };
+                speedButtons.forEach(btn => {
+                    btn.textContent = speedMap[btn.dataset.speed] || btn.dataset.speed;
+                });
+
+                el('hiddenAnswerLabel').textContent = t('hiddenAnswer');
+                toggleAnswerText.textContent = showAnswer ? t('hideAnswer') : t('showAnswer');
+                el('drawNextText').textContent = t('drawNext');
+                el('speakBtnText').textContent = t('speakBtn');
+                el('drawHistoryTitle').textContent = t('drawHistoryTitle');
+                el('drawHistoryHint').textContent = t('drawHistoryHint');
+
+                el('listenBadgeTitle').textContent = t('listenBadge');
+                el('labelCorrect').textContent = t('labelCorrect');
+                el('labelWrong').textContent = t('labelWrong');
+                el('labelAccuracy').textContent = t('labelAccuracy');
+                listenSpeakerCircle.title = t('listenSpeakerTitle');
+                listenInput.placeholder = t('listenPlaceholder');
+                listenSubmitBtn.textContent = t('listenSubmit');
+                el('listenReplayText').textContent = t('listenReplay');
+                el('listenHistoryTitle').textContent = t('listenHistoryTitle');
+                el('listenHistoryHint').textContent = t('listenHistoryHint');
+
+                if (listenCurrentNum === null) {
+                    listenHintText.textContent = t('listenHintIdle');
+                    listenNextBtnText.textContent = t('listenStartNext');
+                } else if (!listenAnswered) {
+                    listenHintText.textContent = t('listenHintActive');
+                    listenNextBtnText.textContent = t('listenSkipNext');
+                } else {
+                    listenHintText.textContent = t('listenHintDone');
+                    listenNextBtnText.textContent = t('listenNext');
+                    const last = listenHistory[0];
+                    if (last) {
+                        listenFeedbackTitle.textContent = last.isCorrect
+                            ? t('feedbackCorrectTitle')
+                            : t('feedbackWrongTitle', last.guess);
+                        listenFeedbackDetail.textContent = last.isCorrect
+                            ? t('feedbackCorrectDetail')
+                            : t('feedbackWrongDetail');
+                    }
+                }
+
+                updateRemainingBadge();
                 renderDrawHistory();
+                renderListenHistory();
+            }
+
+            function switchMode(mode) {
+                currentMode = mode;
+                if (mode === 'draw') {
+                    tabDrawMode.className = 'mode-tab active-draw';
+                    tabListenMode.className = 'mode-tab';
+                    drawModeContainer.classList.remove('hidden');
+                    listenModeContainer.classList.add('hidden');
+                } else {
+                    tabListenMode.className = 'mode-tab active-listen';
+                    tabDrawMode.className = 'mode-tab';
+                    drawModeContainer.classList.add('hidden');
+                    listenModeContainer.classList.remove('hidden');
+                }
+                updateRemainingBadge();
+            }
+
+            function drawNextNumber() {
+                if (isRolling) return;
                 rebuildPools();
-                showToast('抽号历史与题池已重置。');
-            } else {
-                listenStats = { correct: 0, wrong: 0 };
-                listenHistory = [];
-                listenCurrentNum = null;
+                if (drawPool.length === 0) {
+                    showToast(t('toastDrawEmpty'));
+                    return;
+                }
+                initAudio();
+                isRolling = true;
+                drawNextBtn.disabled = true;
+
+                const finalNum = drawPool[Math.floor(Math.random() * drawPool.length)];
+                let ticks = 0;
+                const totalTicks = 8;
+
+                const timer = setInterval(() => {
+                    ticks++;
+                    if (ticks < totalTicks) {
+                        const randNum = rangeMin + Math.floor(Math.random() * (rangeMax - rangeMin + 1));
+                        resultNumberDisplay.textContent = randNum;
+                        playTickSound();
+                    } else {
+                        clearInterval(timer);
+                        isRolling = false;
+                        drawNextBtn.disabled = false;
+                        drawnHistory.unshift(finalNum);
+                        renderDrawHistory();
+                        rebuildPools();
+                        playFinishSound();
+                        displayDrawNumber(finalNum, true);
+                    }
+                }, 55);
+            }
+
+            function startNextListenQuestion() {
+                rebuildPools();
+                if (listenPool.length === 0) {
+                    showToast(t('toastListenEmpty'));
+                    return;
+                }
+                initAudio();
+                listenCurrentNum = listenPool[Math.floor(Math.random() * listenPool.length)];
                 listenAnswered = false;
+
                 listenMysteryText.textContent = '? ?';
-                listenMysteryText.className = 'mt-3 text-3xl sm:text-4xl font-black tracking-widest text-slate-400';
-                listenHintText.textContent = '点击下方「开始 / 下一题」，听音后输入数字';
+                listenMysteryText.style.color = '#0d9488';
+                listenHintText.textContent = t('listenHintActive');
                 listenFeedbackBox.classList.add('hidden');
                 listenInput.value = '';
+                listenInput.disabled = false;
+                listenSubmitBtn.disabled = false;
+                listenReplayBtn.disabled = false;
+                listenNextBtnText.textContent = t('listenSkipNext');
+
+                setTimeout(() => listenInput.focus(), 80);
+                speakText(getChineseNumberInfo(listenCurrentNum).hanzi);
+            }
+
+            function checkListenAnswer(e) {
+                e.preventDefault();
+                if (listenCurrentNum === null || listenAnswered) return;
+
+                const raw = listenInput.value.trim();
+                if (raw === '') {
+                    showToast(t('toastEnterNumber'));
+                    listenInput.focus();
+                    return;
+                }
+                const guess = parseInt(raw, 10);
+                if (isNaN(guess) || guess < 0 || guess > 99) {
+                    showToast(t('toastInvalidNumber'));
+                    listenInput.focus();
+                    return;
+                }
+
+                initAudio();
+                listenAnswered = true;
                 listenInput.disabled = true;
                 listenSubmitBtn.disabled = true;
-                listenReplayBtn.disabled = true;
-                listenNextBtnText.textContent = '开始 / 下一题';
+                listenNextBtnText.textContent = t('listenNext');
+
+                const isCorrect = guess === listenCurrentNum;
+                const info = getChineseNumberInfo(listenCurrentNum);
+
+                if (isCorrect) {
+                    listenStats.correct++;
+                    listenFeedbackBox.className = 'feedback-box correct animate-pop';
+                    listenFeedbackTitle.textContent = t('feedbackCorrectTitle');
+                    listenFeedbackDetail.textContent = t('feedbackCorrectDetail');
+                    listenMysteryText.style.color = '#059669';
+                } else {
+                    listenStats.wrong++;
+                    listenFeedbackBox.className = 'feedback-box wrong animate-pop';
+                    listenFeedbackTitle.textContent = t('feedbackWrongTitle', guess);
+                    listenFeedbackDetail.textContent = t('feedbackWrongDetail');
+                    listenMysteryText.style.color = '#e11d48';
+                }
+
+                listenMysteryText.textContent = listenCurrentNum;
+                listenHintText.textContent = t('listenHintDone');
+                listenRevealNum.textContent = listenCurrentNum;
+                listenRevealPinyin.textContent = info.pinyin;
+                listenRevealHanzi.textContent = info.hanzi;
+                listenFeedbackBox.classList.remove('hidden');
+
+                playFeedbackSound(isCorrect);
+                listenHistory.unshift({ num: listenCurrentNum, guess, isCorrect });
                 updateListenStatsUI();
                 renderListenHistory();
                 rebuildPools();
-                showToast('盲听成绩与记录已重置。');
             }
-        });
 
-        // 模式一按钮
-        drawNextBtn.addEventListener('click', drawNextNumber);
-        speakBtn.addEventListener('click', () => {
-            if (currentDrawNum === null) return;
-            speakText(getChineseNumberInfo(currentDrawNum).hanzi);
-        });
-        toggleAnswerBtn.addEventListener('click', () => {
-            if (currentDrawNum === null) return;
-            setAnswerVisibility(!showAnswer);
-        });
+            /* ========== 7. 事件监听器绑定 ========== */
+            toastCloseBtn.addEventListener('click', () => toastBanner.classList.add('hidden'));
 
-        // 模式二按钮
-        listenNextBtn.addEventListener('click', startNextListenQuestion);
-        listenAnswerForm.addEventListener('submit', checkListenAnswer);
-        const replayListen = () => {
-            if (listenCurrentNum === null) return;
-            speakText(getChineseNumberInfo(listenCurrentNum).hanzi);
-        };
-        listenReplayBtn.addEventListener('click', replayListen);
-        listenSpeakerCircle.addEventListener('click', replayListen);
+            langButtons.forEach(btn => {
+                btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+            });
 
-        // 初始化
-        rebuildPools();
+            tabDrawMode.addEventListener('click', () => switchMode('draw'));
+            tabListenMode.addEventListener('click', () => switchMode('listen'));
+
+            testVoiceBtn.addEventListener('click', () => {
+                initAudio();
+                speakText('你好，一二三');
+            });
+
+            muteToggleBtn.addEventListener('click', () => {
+                isMuted = !isMuted;
+                soundOnIcon.classList.toggle('hidden', isMuted);
+                soundOffIcon.classList.toggle('hidden', !isMuted);
+                muteToggleBtn.classList.toggle('muted', isMuted);
+            });
+
+            presetButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    rangeMin = parseInt(btn.dataset.min, 10);
+                    rangeMax = parseInt(btn.dataset.max, 10);
+                    customMinInput.value = rangeMin;
+                    customMaxInput.value = rangeMax;
+                    presetButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    rebuildPools();
+                });
+            });
+
+            applyRangeBtn.addEventListener('click', () => {
+                const minVal = parseInt(customMinInput.value, 10);
+                const maxVal = parseInt(customMaxInput.value, 10);
+                if (isNaN(minVal) || isNaN(maxVal) || minVal < 0 || maxVal > 99 || minVal > maxVal) {
+                    showToast(t('toastInvalidRange'));
+                    return;
+                }
+                rangeMin = minVal;
+                rangeMax = maxVal;
+                presetButtons.forEach(b => {
+                    const isMatch = parseInt(b.dataset.min, 10) === rangeMin && parseInt(b.dataset.max, 10) === rangeMax;
+                    b.classList.toggle('active', isMatch);
+                });
+                rebuildPools();
+                showToast(t('toastRangeUpdated', rangeMin, rangeMax));
+            });
+
+            speedButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    speechRate = parseFloat(btn.dataset.speed);
+                    speedButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                });
+            });
+
+            noRepeatToggle.addEventListener('change', (e) => {
+                noRepeat = e.target.checked;
+                rebuildPools();
+            });
+
+            globalResetBtn.addEventListener('click', () => {
+                if (currentMode === 'draw') {
+                    drawnHistory = [];
+                    currentDrawNum = null;
+                    resultNumberDisplay.textContent = '--';
+                    speakBtn.disabled = true;
+                    setAnswerVisibility(false);
+                    renderDrawHistory();
+                    rebuildPools();
+                    showToast(t('toastDrawReset'));
+                } else {
+                    listenStats = { correct: 0, wrong: 0 };
+                    listenHistory = [];
+                    listenCurrentNum = null;
+                    listenAnswered = false;
+                    listenMysteryText.textContent = '? ?';
+                    listenMysteryText.style.color = '#94a3b8';
+                    listenHintText.textContent = t('listenHintIdle');
+                    listenFeedbackBox.classList.add('hidden');
+                    listenInput.value = '';
+                    listenInput.disabled = true;
+                    listenSubmitBtn.disabled = true;
+                    listenReplayBtn.disabled = true;
+                    listenNextBtnText.textContent = t('listenStartNext');
+                    updateListenStatsUI();
+                    renderListenHistory();
+                    rebuildPools();
+                    showToast(t('toastListenReset'));
+                }
+            });
+
+            drawNextBtn.addEventListener('click', drawNextNumber);
+            speakBtn.addEventListener('click', () => {
+                if (currentDrawNum === null) return;
+                speakText(getChineseNumberInfo(currentDrawNum).hanzi);
+            });
+            toggleAnswerBtn.addEventListener('click', () => {
+                if (currentDrawNum === null) return;
+                setAnswerVisibility(!showAnswer);
+            });
+
+            listenNextBtn.addEventListener('click', startNextListenQuestion);
+            listenAnswerForm.addEventListener('submit', checkListenAnswer);
+
+            const replayListenAudio = () => {
+                if (listenCurrentNum === null) return;
+                speakText(getChineseNumberInfo(listenCurrentNum).hanzi);
+            };
+            listenReplayBtn.addEventListener('click', replayListenAudio);
+            listenSpeakerCircle.addEventListener('click', replayListenAudio);
+
+            /* ========== 8. 初始化 ========== */
+            applyLanguage('zh');
+            rebuildPools();
+        });
     </script>
 </body>
 </html>
